@@ -124,7 +124,7 @@ function AccountForm({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label
             htmlFor="acc-type"
@@ -166,7 +166,7 @@ function AccountForm({
       </div>
 
       {values.type === "bank" && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label
               htmlFor="acc-bank"
@@ -220,18 +220,18 @@ function AccountForm({
         <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>
       )}
 
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex">
         <button
           type="submit"
           disabled={saving}
-          className="rounded-xl bg-[#6f1d2a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#54131e] disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-[#6f1d2a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#54131e] disabled:opacity-60"
         >
           {saving ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Simpan"}
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-xl border border-[#dccfcc] px-4 py-2 text-sm font-medium text-[#4a3a3a] transition-colors hover:bg-[#fbf7f6]"
+          className="min-h-11 rounded-xl border border-[#dccfcc] px-4 py-2 text-sm font-medium text-[#4a3a3a] transition-colors hover:bg-[#fbf7f6]"
         >
           Batal
         </button>
@@ -273,7 +273,7 @@ export function AccountManager({
         </div>
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold text-[#2a1f1f]">Daftar Sumber Dana</h2>
         <button
           type="button"
@@ -281,7 +281,7 @@ export function AccountManager({
             setEditing(null);
             setFormOpen(true);
           }}
-          className="rounded-xl bg-[#6f1d2a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#54131e]"
+          className="min-h-11 rounded-xl bg-[#6f1d2a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#54131e]"
         >
           + Tambah Sumber Dana
         </button>
@@ -312,7 +312,7 @@ export function AccountManager({
           {accounts.map((a) => (
             <li
               key={a.id}
-              className="flex items-center justify-between gap-3 p-3"
+              className="flex flex-col items-stretch justify-between gap-3 p-3 sm:flex-row sm:items-center"
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-[#2a1f1f]">
@@ -327,7 +327,7 @@ export function AccountManager({
                   {a.account_number ? ` Â· No. ${a.account_number}` : ""}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:shrink-0 sm:justify-end">
                 <span className="text-sm font-semibold text-[#2a1f1f]">
                   {a.is_active ? formatRupiah(Number(a.balance) || 0) : "-"}
                 </span>

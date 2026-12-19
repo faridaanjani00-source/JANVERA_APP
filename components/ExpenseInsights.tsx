@@ -108,8 +108,8 @@ export function ExpenseInsights({ transactions, categories, budgets }: ExpenseIn
               <span className="text-xs text-[#8a7a7a]">{stats.largest.name}</span>
             )}
           </div>
-          <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-[#8f2436]">
+          <div className="mt-4 flex flex-wrap items-baseline gap-2">
+            <span className="truncate text-xl font-semibold text-[#8f2436] sm:text-2xl" title={formatRupiah(stats.largest?.total ?? 0)}>
               {formatRupiah(stats.largest?.total ?? 0) || "Rp 0,-"}
             </span>
             {stats.comparison !== null && (
@@ -121,9 +121,9 @@ export function ExpenseInsights({ transactions, categories, budgets }: ExpenseIn
           <div className="mt-5 space-y-3">
             {stats.categoryTotals.slice(0, 6).map((c) => (
               <div key={c.id}>
-                <div className="flex justify-between text-xs text-[#5a4a4a]">
-                  <span>{c.icon} {c.name}</span>
-                  <span className="font-medium">{formatRupiah(c.total)}</span>
+                <div className="flex min-w-0 justify-between gap-2 text-xs text-[#5a4a4a]">
+                  <span className="min-w-0 truncate">{c.icon} {c.name}</span>
+                  <span className="shrink-0 font-medium">{formatRupiah(c.total)}</span>
                 </div>
                 <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#f4e9e7]">
                   <div
@@ -177,9 +177,9 @@ export function ExpenseInsights({ transactions, categories, budgets }: ExpenseIn
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {stats.budgetRows.map((b) => (
               <div key={b.id} className="rounded-xl border border-[#eadfdd] p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-[#4a3a3a]">{b.icon} {b.name}</span>
-                  <span className={`text-xs font-semibold ${b.remaining < 0 ? "text-red-600" : "text-emerald-600"}`}>
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                  <span className="min-w-0 truncate text-sm font-medium text-[#4a3a3a]">{b.icon} {b.name}</span>
+                  <span className={`shrink-0 text-xs font-semibold ${b.remaining < 0 ? "text-red-600" : "text-emerald-600"}`}>
                     {formatRupiah(b.remaining)}
                   </span>
                 </div>

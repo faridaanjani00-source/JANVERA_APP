@@ -68,8 +68,8 @@ export function GoalManager({ goals, entries }: { goals: SavingsGoal[]; entries:
             <div key={g.id} className="janvera-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-semibold text-[#2a1f1f]">{g.name}</h3>
+                <div className="flex flex-wrap items-center gap-2">
+                     <h3 className="break-words text-lg font-semibold text-[#2a1f1f]">{g.name}</h3>
                     {done && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">Tercapai</span>}
                   </div>
                   <p className="mt-1 text-sm text-[#7a6a6a]">Target {formatRupiah(g.target_amount)} {g.target_date ? `• ${g.target_date.split("-").reverse().join("/")}` : ""}</p>
@@ -88,8 +88,8 @@ export function GoalManager({ goals, entries }: { goals: SavingsGoal[]; entries:
                   <label className="janvera-label">Nominal</label>
                   <MoneyInput value={amounts[g.id] ?? ""} onChange={(v)=>setAmounts((p)=>({ ...p, [g.id]: v }))} />
                 </div>
-                <button type="button" onClick={()=>mutate(g.id, "deposit")} className="janvera-btn-primary">+ Tambah Dana</button>
-                <button type="button" onClick={()=>mutate(g.id, "withdraw")} className="janvera-btn-secondary">Tarik Dana</button>
+                <button type="button" onClick={()=>mutate(g.id, "deposit")} className="janvera-btn-primary w-full sm:w-auto">+ Tambah Dana</button>
+                <button type="button" onClick={()=>mutate(g.id, "withdraw")} className="janvera-btn-secondary w-full sm:w-auto">Tarik Dana</button>
               </div>
 
               <div className="mt-4">

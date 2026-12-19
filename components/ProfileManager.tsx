@@ -362,7 +362,7 @@ export function ProfileManager({
     <div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-8">
       {/* Header Profil */}
       <header className="janvera-card relative overflow-hidden p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="flex min-w-0 items-start gap-3 sm:gap-4">
             <Link
               href="/ringkasan"
@@ -412,7 +412,7 @@ export function ProfileManager({
       {/* Kartu Identitas Pengguna */}
       <section className="janvera-card p-5 sm:p-6">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-4 sm:gap-5">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-5">
             <div className="relative shrink-0">
               <div className="rounded-full bg-[linear-gradient(145deg,#fff1ef_0%,#e8c3c6_100%)] p-1 shadow-[0_8px_24px_rgba(111,29,42,0.14)]">
                 <AvatarView
@@ -436,7 +436,7 @@ export function ProfileManager({
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate text-xl font-bold text-[#2a1f1f]">
+                <h2 className="break-words text-lg font-bold text-[#2a1f1f] sm:text-xl">
                   {savedProfile.full_name || "Pengguna JANVÉRA"}
                 </h2>
                 <span

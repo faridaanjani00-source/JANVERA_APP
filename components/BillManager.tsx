@@ -67,15 +67,15 @@ export function BillManager({ bills }: { bills: Bill[] }) {
             const st = billStatus(b);
             const meta = STATUS_LABEL[st];
             return (
-              <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#efe3e1] p-4">
-                <div>
+              <div key={b.id} className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-[#efe3e1] p-4 sm:flex-row sm:items-center">
+                <div className="min-w-0">
                   <p className="font-medium text-[#2a1f1f]">{b.name}</p>
                   <p className="text-sm text-[#7a6a6a]">{formatRupiah(b.amount)} • jatuh tempo {b.due_date.split("-").reverse().join("/")}{b.repeat_monthly ? " • bulanan" : ""}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                   <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${meta.cls}`}>{meta.label}</span>
-                  <button type="button" onClick={()=>toggle(b)} className="janvera-btn-secondary !px-3 !py-1.5 !text-xs">{b.is_paid?"Tandai belum bayar":"Tandai dibayar"}</button>
-                  <button type="button" onClick={()=>remove(b.id)} className="text-xs text-[#8f2436] underline">Hapus</button>
+                  <button type="button" onClick={()=>toggle(b)} className="janvera-btn-secondary min-h-10 !px-3 !py-1.5 !text-xs">{b.is_paid?"Tandai belum bayar":"Tandai dibayar"}</button>
+                  <button type="button" onClick={()=>remove(b.id)} className="min-h-10 px-2 text-xs text-[#8f2436] underline">Hapus</button>
                 </div>
               </div>
             );

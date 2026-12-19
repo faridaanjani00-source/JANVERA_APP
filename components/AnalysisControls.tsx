@@ -35,7 +35,7 @@ export function AnalysisControls({
   }
 
   return (
-    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
       <label className="text-xs text-[#6a5a5a]">
         Tahun arus kas
         <select
@@ -64,7 +64,7 @@ export function AnalysisControls({
         </select>
       </label>
       {period === "custom" && (
-        <div className="grid grid-cols-2 gap-2 sm:col-span-3">
+        <div className="grid grid-cols-1 gap-2 sm:col-span-3 sm:grid-cols-2">
           <label className="text-xs text-[#6a5a5a]">
             Mulai
             <input
@@ -91,7 +91,7 @@ export function AnalysisControls({
                 end: `${customEnd}T23:59:59+07:00`,
               })
             }
-            className="col-span-2 rounded-xl bg-[#6f1d2a] px-3 py-2 text-sm font-semibold text-white hover:bg-[#54131e]"
+            className="rounded-xl bg-[#6f1d2a] px-3 py-3 text-sm font-semibold text-white hover:bg-[#54131e] sm:col-span-2"
           >
             Terapkan
           </button>

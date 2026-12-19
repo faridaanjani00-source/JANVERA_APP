@@ -69,12 +69,12 @@ export function HealthScoreCard({
         Financial Health Score
       </h2>
 
-      <div className="mt-4 flex items-center gap-6">
-        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-[#f6eeee]">
+      <div className="mt-4 flex items-center gap-4 sm:gap-6">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#f6eeee] sm:h-24 sm:w-24">
           <span className="text-3xl font-bold text-[#2a1f1f]">{score}</span>
         </div>
         <div>
-          <p className="text-2xl font-bold text-[#2a1f1f]">{label}</p>
+          <p className="text-xl font-bold text-[#2a1f1f] sm:text-2xl">{label}</p>
           <p className="text-sm text-[#7a6a6a]">Tahap saat ini: {stage}</p>
           <p className="mt-1 text-xs text-[#8a7a7a]">Skor 0â€“100</p>
         </div>

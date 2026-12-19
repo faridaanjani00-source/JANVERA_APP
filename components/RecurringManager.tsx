@@ -51,14 +51,14 @@ export function RecurringManager({ type, accounts, categories, items }: { type: 
 
       <div className="mt-4 space-y-2">
         {visible.length === 0 ? <p className="text-sm text-[#7a6a6a]">Belum ada jadwal.</p> : visible.map((r) => (
-          <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#efe3e1] px-3 py-2 text-sm">
-            <div>
+          <div key={r.id} className="flex flex-col items-stretch justify-between gap-2 rounded-xl border border-[#efe3e1] px-3 py-3 text-sm sm:flex-row sm:items-center">
+            <div className="min-w-0">
               <p className="font-medium text-[#2a1f1f]">{formatRupiah(r.amount)} • {FREQ[r.frequency]}</p>
               <p className="text-xs text-[#7a6a6a]">Berikutnya: {r.next_run_date.split('-').reverse().join('/')} {r.note ? `• ${r.note}` : ''} {!r.is_active ? '• (nonaktif)' : ''}</p>
             </div>
-            <div className="flex gap-2">
-              <button type="button" onClick={()=>toggle(r.id, !r.is_active)} className="janvera-btn-secondary !px-3 !py-1.5 !text-xs">{r.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
-              <button type="button" onClick={()=>remove(r.id)} className="text-xs text-[#8f2436] underline">Hapus</button>
+            <div className="flex flex-wrap gap-2 sm:shrink-0">
+              <button type="button" onClick={()=>toggle(r.id, !r.is_active)} className="janvera-btn-secondary min-h-10 !px-3 !py-1.5 !text-xs">{r.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+              <button type="button" onClick={()=>remove(r.id)} className="min-h-10 px-2 text-xs text-[#8f2436] underline">Hapus</button>
             </div>
           </div>
         ))}

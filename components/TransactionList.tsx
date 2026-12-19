@@ -132,7 +132,7 @@ export function TransactionList({
           {visible.map((t) => {
             const category = categoryName(t);
             return (
-              <li key={t.id} className="flex items-start justify-between gap-3 p-3">
+              <li key={t.id} className="flex min-w-0 flex-col gap-3 p-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fbf1ef] text-lg">
                     {category?.icon ?? "✨"}
@@ -155,15 +155,15 @@ export function TransactionList({
                     </div>
                   </div>
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-2">
+                <div className="flex min-w-0 items-center justify-between gap-2 sm:shrink-0 sm:flex-col sm:items-end">
                   <span className={`text-sm font-semibold ${t.type === "income" ? "text-green-600" : "text-[#b3263b]"}`}>
                     {t.type === "income" ? "+" : "-"}{formatRupiah(Number(t.amount))}
                   </span>
-                  <div className="flex gap-1.5">
+                  <div className="flex gap-2">
                     {onEdit && (
-                      <button type="button" onClick={() => onEdit(t)} className="rounded-lg border border-[#dccfcc] px-2 py-1 text-xs text-[#6a5a5a] hover:bg-[#fbf7f6]">Ubah</button>
+                      <button type="button" onClick={() => onEdit(t)} className="min-h-9 rounded-lg border border-[#dccfcc] px-3 py-1 text-xs text-[#6a5a5a] hover:bg-[#fbf7f6]">Ubah</button>
                     )}
-                    <button type="button" onClick={() => handleDelete(t)} className="rounded-lg border border-[#e6c8c7] px-2 py-1 text-xs text-[#8f2436] hover:bg-[#fff5f4]">Hapus</button>
+                    <button type="button" onClick={() => handleDelete(t)} className="min-h-9 rounded-lg border border-[#e6c8c7] px-3 py-1 text-xs text-[#8f2436] hover:bg-[#fff5f4]">Hapus</button>
                   </div>
                 </div>
               </li>

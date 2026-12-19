@@ -78,8 +78,8 @@ export default async function RingkasanPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl p-4 pb-24 md:p-8">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="min-w-0">
           <p className="text-xs font-semibold tracking-[0.2em] text-[#8f2436]">JANVÉRA</p>
           <h1 className="mt-1 text-2xl font-bold text-[#2a1f1f]">
             {t.hello}, {profile.full_name || "Pengguna JANVÉRA"}
@@ -88,28 +88,28 @@ export default async function RingkasanPage() {
             {today} • {t.tagline}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/transaksi" className="janvera-btn-secondary">{t.addExpense}</Link>
-          <Link href="/pemasukan" className="janvera-btn-primary">{t.addIncome}</Link>
+        <div className="grid w-full grid-cols-2 gap-2 sm:w-auto">
+          <Link href="/transaksi" className="janvera-btn-secondary text-center">{t.addExpense}</Link>
+          <Link href="/pemasukan" className="janvera-btn-primary text-center">{t.addIncome}</Link>
         </div>
       </header>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="janvera-card p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#7a6a6a]">{t.totalBalance}</p>
-          <p className="mt-2 text-xl font-bold text-[#2a1f1f]">{formatRupiah(totalBalance) || "Rp 0,-"}</p>
+          <p className="mt-2 truncate text-base font-bold text-[#2a1f1f] sm:text-xl" title={formatRupiah(totalBalance)}>{formatRupiah(totalBalance) || "Rp 0,-"}</p>
         </div>
         <div className="janvera-card p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#7a6a6a]">{t.incomeMonth}</p>
-          <p className="mt-2 text-xl font-bold text-emerald-700">{formatRupiah(incomeThisMonth) || "Rp 0,-"}</p>
+          <p className="mt-2 truncate text-base font-bold text-emerald-700 sm:text-xl" title={formatRupiah(incomeThisMonth)}>{formatRupiah(incomeThisMonth) || "Rp 0,-"}</p>
         </div>
         <div className="janvera-card p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#7a6a6a]">{t.expenseMonth}</p>
-          <p className="mt-2 text-xl font-bold text-[#8f2436]">{formatRupiah(expenseThisMonth) || "Rp 0,-"}</p>
+          <p className="mt-2 truncate text-base font-bold text-[#8f2436] sm:text-xl" title={formatRupiah(expenseThisMonth)}>{formatRupiah(expenseThisMonth) || "Rp 0,-"}</p>
         </div>
         <div className="janvera-card p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#7a6a6a]">{t.remainingMonth}</p>
-          <p className={`mt-2 text-xl font-bold ${netThisMonth >= 0 ? "text-[#2a1f1f]" : "text-red-600"}`}>
+          <p className={`mt-2 truncate text-base font-bold sm:text-xl ${netThisMonth >= 0 ? "text-[#2a1f1f]" : "text-red-600"}`} title={formatRupiah(netThisMonth)}>
             {formatRupiah(netThisMonth) || "Rp 0,-"}
           </p>
         </div>

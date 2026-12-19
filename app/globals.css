@@ -1,5 +1,27 @@
 ﻿@import "tailwindcss";
 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+body {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a[role="button"] {
+  touch-action: manipulation;
+}
+
 :root {
   --background: #fbf7f6;
   --foreground: #2a1f1f;
@@ -176,6 +198,40 @@ body {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
+@media (max-width: 1023px) {
+  .janvera-input,
+  input[type="date"],
+  input[type="datetime-local"],
+  select,
+  textarea {
+    min-height: 44px;
+  }
+
+  .janvera-btn-primary,
+  .janvera-btn-secondary {
+    min-height: 44px;
+  }
+
+  .janvera-card {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .janvera-card {
+    border-radius: 0.875rem;
+  }
+
+  /* Prevent long labels and currency values from widening cards. */
+  .janvera-card h1,
+  .janvera-card h2,
+  .janvera-card h3,
+  .janvera-card p,
+  .janvera-card span {
+    overflow-wrap: anywhere;
+  }
+}
+
 .janvera-input:focus {
   border-color: var(--janvera-accent);
   box-shadow: 0 0 0 3px var(--janvera-accent-ring);
@@ -303,4 +359,10 @@ body {
 @media print {
   .janvera-no-print { display: none !important; }
   body { background: #ffffff !important; }
+}
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  .janvera-mobile-bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }

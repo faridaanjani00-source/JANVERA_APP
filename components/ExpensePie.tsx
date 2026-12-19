@@ -55,8 +55,8 @@ export function ExpensePie({ data }: ExpensePieProps) {
   const largestValue = Math.max(0, ...chartData.map((d) => d.value));
 
   return (
-    <div>
-      <ResponsiveContainer width="100%" height={320}>
+    <div className="min-w-0 overflow-hidden">
+      <ResponsiveContainer width="100%" height={300} minWidth={0}>
         <PieChart>
           <Pie
             data={chartData}
@@ -64,7 +64,7 @@ export function ExpensePie({ data }: ExpensePieProps) {
             nameKey="name"
             cx="50%"
             cy="50%"
-            outerRadius={110}
+            outerRadius="34%"
             stroke="none"
           >
             {chartData.map((entry, index) => (
@@ -77,7 +77,7 @@ export function ExpensePie({ data }: ExpensePieProps) {
             ))}
           </Pie>
           <Tooltip content={<PieTooltip />} />
-          <Legend />
+          <Legend wrapperStyle={{ fontSize: "11px", lineHeight: "18px" }} />
         </PieChart>
       </ResponsiveContainer>
       <table className="sr-only">
