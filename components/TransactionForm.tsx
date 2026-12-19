@@ -7,7 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { createTransaction, updateTransaction } from "@/lib/actions/transactions";
-import { createCategory, CATEGORY_ICONS } from "@/lib/actions/categories";
+import { createCategory } from "@/lib/actions/categories";
+import { CATEGORY_ICONS } from "@/lib/category-icons";
 import {
   createTransactionSchema,
   PAYMENT_METHODS,

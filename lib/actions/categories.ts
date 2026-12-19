@@ -9,11 +9,7 @@ import { readDemoState, writeDemoState } from "@/lib/demo-state";
 import { DEMO_USER_ID } from "@/lib/demo";
 import type { Category, TransactionType } from "@/lib/queries";
 import type { ActionResult } from "@/lib/actions/types";
-
-export const CATEGORY_ICONS = [
-  "🍜", "🚌", "🛍️", "🧾", "💊", "📚", "🎬", "🏠", "👨‍👩‍👧", "🏃", "✨",
-  "🪙", "🎁", "🐾", "💻", "☕", "🌱", "🧳", "🎮", "💇", "🔧", "📦",
-] as const;
+import { CATEGORY_ICONS } from "@/lib/category-icons";
 
 export async function createCategory(input: {
   name: string;
