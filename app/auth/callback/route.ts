@@ -16,8 +16,9 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const nextParam = searchParams.get("next");
   const oauthError = searchParams.get("error");
+  const oauthErrorDescription = searchParams.get("error_description")?.toLowerCase() ?? "";
 
-  if (oauthError) {
+  if (oauthError || oauthErrorDescription) {
     return NextResponse.redirect(
       `${origin}/login?oauth_error=${oauthError === "access_denied" ? "cancelled" : "failed"}`,
     );

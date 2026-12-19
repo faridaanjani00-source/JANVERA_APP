@@ -34,6 +34,7 @@ import {
   SunIcon,
   TrashIcon,
 } from "@/components/ui/JanveraIcons";
+import { clearOwnTransactions } from "@/lib/actions/transactions";
 import type {
   AccentPreference,
   LanguagePreference,
@@ -147,6 +148,7 @@ export function SettingsManager({
 
   // Toast feedback
   const [toast, setToast] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const [clearingTransactions, setClearingTransactions] = useState(false);
 
   function showToast(kind: "success" | "error", text: string) {
     setToast({ kind, text });
@@ -289,6 +291,28 @@ export function SettingsManager({
       language === "en"
         ? "Account deletion request submitted safely."
         : "Permintaan penghapusan akun telah dicatat dengan aman.",
+    );
+    router.refresh();
+  }
+
+  async function handleClearTransactions() {
+    const message =
+      language === "en"
+        ? "Delete all transactions and transfers on this account? Accounts, categories, budgets, goals, and bills will remain."
+        : "Hapus semua transaksi dan transfer pada akun ini? Sumber dana, kategori, anggaran, target, dan tagihan tetap dipertahankan.";
+    if (!window.confirm(message)) return;
+    setClearingTransactions(true);
+    const res = await clearOwnTransactions();
+    setClearingTransactions(false);
+    if (!res.ok) {
+      showToast("error", res.error);
+      return;
+    }
+    showToast(
+      "success",
+      language === "en"
+        ? "Your transactions and transfers have been cleared."
+        : "Transaksi dan transfer akun Anda berhasil dikosongkan.",
     );
     router.refresh();
   }
@@ -652,6 +676,26 @@ export function SettingsManager({
               className="shrink-0 self-start rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 sm:self-center"
             >
               {t.deleteAccountBtn}
+            </button>
+          </div>
+
+          <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                <TrashIcon className="h-4.5 w-4.5" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-amber-800">{t.clearTransactions}</p>
+                <p className="text-xs text-[#7a6a6a]">{t.clearTransactionsDesc}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleClearTransactions()}
+              disabled={clearingTransactions}
+              className="shrink-0 self-start rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-60 sm:self-center"
+            >
+              {clearingTransactions ? (language === "en" ? "Clearing..." : "Mengosongkan...") : t.clearTransactionsBtn}
             </button>
           </div>
 

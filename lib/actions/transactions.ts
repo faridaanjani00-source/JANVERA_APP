@@ -13,14 +13,54 @@ import { readDemoState, writeDemoState } from "@/lib/demo-state";
 import {
   getDemoAccounts,
   getDemoCategories,
+  getDemoTransactions,
 } from "@/lib/demo-store";
 import type { TransactionWithRelations } from "@/lib/queries";
 import type { ActionResult } from "@/lib/actions/types";
 
 function revalidateTransactionPaths() {
-  for (const path of ["/ringkasan", "/transaksi", "/pemasukan", "/analisis"]) {
+  for (const path of ["/ringkasan", "/transaksi", "/pemasukan", "/pengeluaran", "/analisis", "/kalender", "/laporan", "/sumber-dana"]) {
     revalidatePath(path);
   }
+}
+
+/** Mengosongkan transaksi dan transfer milik akun aktif saja. */
+export async function clearOwnTransactions(): Promise<ActionResult> {
+  if (await isLocalMode()) {
+    const state = await readDemoState();
+    const current = await getDemoTransactions();
+    state.customTransactions = [];
+    state.deletedTransactionIds = Array.from(
+      new Set([...state.deletedTransactionIds, ...current.map((transaction) => transaction.id)]),
+    );
+    await writeDemoState(state);
+    revalidateTransactionPaths();
+    return { ok: true };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Tidak terautentikasi" };
+
+  const { error: transactionError } = await supabase
+    .from("transactions")
+    .delete()
+    .eq("user_id", user.id);
+  if (transactionError) return { ok: false, error: transactionError.message };
+
+  // Transfer adalah tabel terpisah pada schema JANVÉRA.
+  const { error: transferError } = await supabase
+    .from("transfers")
+    .delete()
+    .eq("user_id", user.id);
+  if (transferError && !transferError.message.toLowerCase().includes("relation")) {
+    return { ok: false, error: transferError.message };
+  }
+
+  revalidateTransactionPaths();
+  return { ok: true };
 }
 
 function toDate(value: string): Date | null {
