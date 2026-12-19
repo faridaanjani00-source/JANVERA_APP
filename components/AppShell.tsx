@@ -52,14 +52,6 @@ function AppShellInner({
     { href: "/laporan", label: dict.nav.laporan, icon: "▤" },
   ];
 
-  const mobileItems = [
-    { href: "/ringkasan", label: dict.nav.ringkasan.split(" ")[0], icon: "◈" },
-    { href: "/pengeluaran", label: dict.nav.pengeluaran.split(" ")[0], icon: "↘" },
-    { href: "/pemasukan", label: dict.nav.pemasukan.split(" ")[0], icon: "↗" },
-    { href: "/tabungan", label: dict.nav.tabungan.split(" ")[0], icon: "◇" },
-    { href: "/profil", label: dict.profile.title.split(" ")[0], icon: "◉" },
-  ];
-
   const displayName = profile.full_name || "Pengguna JANVÉRA";
   const isProfileActive = pathname === "/profil";
   const isSettingsActive = pathname === "/pengaturan";
@@ -285,29 +277,9 @@ function AppShellInner({
           </div>
         )}
 
-        <main className="pb-28 lg:pb-8">{children}</main>
+        <main>{children}</main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="janvera-mobile-bottom-nav fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-white/95 backdrop-blur lg:hidden">
-        <div className="grid grid-cols-5 gap-0">
-          {mobileItems.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex flex-col items-center px-1 py-2.5 text-[10px] font-medium transition ${
-                  active ? "text-[var(--janvera-accent-text)] font-semibold" : "text-[#7a6a6a]"
-                }`}
-              >
-                <span className="text-base text-[#8f2436]">{item.icon}</span>
-                <span className="mt-0.5 truncate">{item.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
     </div>
   );
 }

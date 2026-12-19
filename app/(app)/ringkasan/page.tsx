@@ -77,7 +77,7 @@ export default async function RingkasanPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-6xl p-4 pb-24 md:p-8">
+    <div className="mx-auto w-full max-w-6xl p-4 md:p-8">
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-[0.2em] text-[#8f2436]">JANVÉRA</p>

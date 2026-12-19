@@ -16,7 +16,7 @@ export default async function PengeluaranPage() {
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl p-4 pb-24 md:p-8">
+    <div className="mx-auto w-full max-w-6xl p-4 md:p-8">
       <header className="mb-6">
         <p className="text-xs font-semibold tracking-[0.2em] text-[#8f2436]">JANVÉRA · PENGELUARAN</p>
         <h1 className="mt-1 text-2xl font-bold text-[#2a1f1f]">Catat &amp; Kelola Pengeluaran</h1>

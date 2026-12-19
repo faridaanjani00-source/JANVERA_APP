@@ -16,7 +16,7 @@ export default async function SumberDanaPage({ searchParams }: PageProps) {
   const { onboarding } = await searchParams;
 
   return (
-    <div className="mx-auto w-full max-w-3xl p-4 pb-24 md:p-8">
+    <div className="mx-auto w-full max-w-3xl p-4 md:p-8">
       <header className="mb-6">
         <h1 className="text-2xl font-bold text-zinc-900">Sumber Dana</h1>
         <p className="mt-1 text-sm text-zinc-500">

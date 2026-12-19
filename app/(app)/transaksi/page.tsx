@@ -22,7 +22,7 @@ export default async function TransaksiPage() {
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl p-4 pb-24 md:p-8">
+    <div className="mx-auto w-full max-w-6xl p-4 md:p-8">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold tracking-[0.2em] text-[#8f2436]">JANVÉRA</p>

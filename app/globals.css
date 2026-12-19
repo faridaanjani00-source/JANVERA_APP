@@ -372,9 +372,3 @@ body {
   .janvera-no-print { display: none !important; }
   body { background: #ffffff !important; }
 }
-
-@supports (padding: env(safe-area-inset-bottom)) {
-  .janvera-mobile-bottom-nav {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-}

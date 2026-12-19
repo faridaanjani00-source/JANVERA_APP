@@ -111,7 +111,7 @@ export default async function AnalisisPage({ searchParams }: PageProps) {
   const years = Array.from({ length: 7 }, (_, i) => currentYear - 5 + i);
 
   return (
-    <div className="mx-auto w-full max-w-5xl p-4 pb-24 md:p-8">
+    <div className="mx-auto w-full max-w-5xl p-4 md:p-8">
       <header className="mb-6">
         <h1 className="text-2xl font-bold text-zinc-900">Analisis &amp; Grafik</h1>
         <p className="mt-1 text-sm text-zinc-500">
