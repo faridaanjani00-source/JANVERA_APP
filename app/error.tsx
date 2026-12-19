@@ -1,29 +1,25 @@
 "use client";
 
 export default function GlobalError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-50 p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-        <h1 className="text-xl font-bold text-zinc-900">Terjadi kesalahan</h1>
-        <p className="mt-2 text-sm text-zinc-600">
-          Aplikasi belum dapat mengambil data. Pastikan schema.sql dan seed.sql
-          sudah dijalankan di Supabase SQL Editor, lalu coba lagi.
+    <main className="flex min-h-screen items-center justify-center bg-[#fbf7f6] p-4">
+      <div className="janvera-card w-full max-w-md p-8 text-center">
+        <p className="text-xs font-semibold tracking-[0.2em] text-[#8f2436]">JANVÉRA</p>
+        <h1 className="mt-2 text-xl font-bold text-[#2a1f1f]">Terjadi Kendala</h1>
+        <p className="mt-2 text-sm leading-relaxed text-[#7a6a6a]">
+          Maaf, halaman belum dapat dimuat saat ini. Silakan coba kembali beberapa saat lagi.
         </p>
-        <pre className="mt-4 overflow-auto rounded-lg bg-zinc-100 p-3 text-xs text-zinc-700">
-          {error.message}
-        </pre>
         <button
           type="button"
           onClick={reset}
-          className="mt-5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700"
+          className="janvera-btn-primary mt-6 w-full"
         >
-          Coba lagi
+          Coba Lagi
         </button>
       </div>
     </main>

@@ -3,8 +3,7 @@ import { isSupabaseReady } from "@/lib/supabase/availability";
 import { updateSession } from "@/lib/supabase/middleware";
 
 export async function proxy(request: NextRequest) {
-  // Saat Supabase belum siap, seluruh halaman diakses dalam mode lokal.
-  // Jangan memblokirnya dengan redirect login maupun memanggil auth Supabase.
+  // Saat tabel database belum tersedia, biarkan rute autentikasi tetap dapat diakses.
   if (!(await isSupabaseReady())) {
     return NextResponse.next({ request });
   }
@@ -20,8 +19,8 @@ export const config = {
      * - _next/image (next image optimization)
      * - favicon.ico, sitemap.xml, robots.txt (metadata files)
      * - files with a dot in the name
-     * - /login, /daftar, /reset-password (public)
+     * - /login, /daftar, /reset-password, /auth/* (public)
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\..*|login|daftar|reset-password).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\..*|login|daftar|reset-password|auth/).*)",
   ],
 };

@@ -1,15 +1,17 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { friendlyAuthError } from "@/lib/auth-error";
+import { friendlyAuthError, isEmailSendFailureError } from "@/lib/auth-error";
 import { demoSignIn } from "@/lib/actions/demo";
 import { JanveraLogoMark } from "@/components/brand/JanveraLogo";
 
-export function DaftarForm({ localMode }: { localMode: boolean }) {
+const RESEND_COOLDOWN_SEC = 60;
+
+export function DaftarForm({}: { localMode?: boolean }) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -21,29 +23,131 @@ export function DaftarForm({ localMode }: { localMode: boolean }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // State verifikasi & kirim ulang email
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+  const [resendError, setResendError] = useState<string | null>(null);
+  const [resendSuccess, setResendSuccess] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldown]);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setNotice(null);
-    if (!fullName.trim()) { setError("Nama lengkap wajib diisi."); return; }
-    if (password.length < 8) { setError("Password minimal 8 karakter."); return; }
-    if (password !== confirmPassword) { setError("Konfirmasi password tidak sama."); return; }
-    if (!agreed) { setError("Setujui ketentuan penggunaan terlebih dahulu."); return; }
+    setResendError(null);
+    setResendSuccess(null);
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!fullName.trim()) {
+      setError("Nama lengkap wajib diisi.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError("Format alamat email tidak valid.");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password minimal 8 karakter.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Konfirmasi password tidak sama.");
+      return;
+    }
+    if (!agreed) {
+      setError("Setujui ketentuan penggunaan terlebih dahulu.");
+      return;
+    }
 
     setLoading(true);
     const supabase = createClient();
+    const emailRedirectTo = `${window.location.origin}/auth/callback?type=signup`;
+
     const { data, error: signUpError } = await supabase.auth.signUp({
-      email,
+      email: normalizedEmail,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/ringkasan`,
+        emailRedirectTo,
         data: { full_name: fullName.trim() },
       },
     });
     setLoading(false);
-    if (signUpError) { setError(friendlyAuthError(signUpError.message)); return; }
-    if (data.session) { router.push("/ringkasan"); router.refresh(); return; }
-    setNotice("Akun berhasil dibuat. Cek email Anda untuk konfirmasi, lalu masuk.");
+
+    if (signUpError) {
+      if (isEmailSendFailureError(signUpError.message)) {
+        setPendingEmail(normalizedEmail);
+      }
+      setError(friendlyAuthError(signUpError.message));
+      return;
+    }
+
+    // Jika identitas kosong, email sudah pernah terdaftar (proteksi enumerasi email Supabase)
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setPendingEmail(normalizedEmail);
+      setError(
+        "Email ini sudah terdaftar. Jika belum melakukan verifikasi, silakan tekan tombol Kirim Ulang Email Verifikasi di bawah atau masuk melalui halaman Login.",
+      );
+      return;
+    }
+
+    // Hanya masuk otomatis jika email memang sudah terverifikasi
+    if (data.session && data.user?.email_confirmed_at) {
+      router.push("/ringkasan");
+      router.refresh();
+      return;
+    }
+
+    // Pastikan sesi sementara tidak dianggap login penuh sebelum verifikasi email
+    if (data.session && !data.user?.email_confirmed_at) {
+      await supabase.auth.signOut({ scope: "local" });
+    }
+
+    setPendingEmail(normalizedEmail);
+    setCooldown(RESEND_COOLDOWN_SEC);
+    setNotice(
+      "Pendaftaran berhasil! Silakan periksa email Anda untuk melakukan verifikasi akun JANVERA.",
+    );
+  }
+
+  async function handleResendVerification() {
+    const targetEmail = (pendingEmail || email).trim().toLowerCase();
+    setResendError(null);
+    setResendSuccess(null);
+
+    if (!targetEmail) {
+      setResendError("Masukkan alamat email Anda terlebih dahulu.");
+      return;
+    }
+    if (cooldown > 0) return;
+
+    setResending(true);
+    const supabase = createClient();
+    const { error: resendErr } = await supabase.auth.resend({
+      type: "signup",
+      email: targetEmail,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?type=signup`,
+      },
+    });
+    setResending(false);
+
+    if (resendErr) {
+      setResendError(friendlyAuthError(resendErr.message));
+      return;
+    }
+
+    setCooldown(RESEND_COOLDOWN_SEC);
+    setResendSuccess(
+      `Email verifikasi berhasil dikirim ulang ke ${targetEmail}. Periksa kotak masuk atau folder Spam Anda.`,
+    );
   }
 
   return (
@@ -62,12 +166,6 @@ export function DaftarForm({ localMode }: { localMode: boolean }) {
             <p className="mt-2 text-sm leading-relaxed text-[#7a6a6a]">
               Mulai perjalanan keuangan yang lebih terarah bersama JANVÉRA.
             </p>
-
-            {localMode && (
-              <div className="mt-5 rounded-xl border border-[#ecd9b8] bg-[#fffaf0] p-3 text-xs leading-relaxed text-[#7a5a2a]">
-                Pendaftaran Supabase belum tersedia. Gunakan tombol <strong>Coba Akun Demo</strong> untuk menjelajahi aplikasi.
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
@@ -146,13 +244,55 @@ export function DaftarForm({ localMode }: { localMode: boolean }) {
                 </span>
               </label>
 
-              {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-              {notice && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</p>}
+              {error && (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  {error}
+                </p>
+              )}
+
+              {notice && (
+                <div role="status" className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800">
+                  <p className="font-medium">{notice}</p>
+                  <p className="text-xs text-emerald-700/90">
+                    Jika email belum terlihat di kotak masuk, periksa folder <strong>Spam/Junk</strong> atau kirim ulang tautan verifikasi di bawah ini.
+                  </p>
+                </div>
+              )}
 
               <button type="submit" disabled={loading} className="janvera-btn-primary w-full !py-3">
                 {loading ? "Membuat akun..." : "Daftar"}
               </button>
             </form>
+
+            {pendingEmail && (
+              <div className="mt-4 rounded-2xl border border-[#eadfdd] bg-[#fbf7f6] p-4">
+                <p className="text-xs font-medium text-[#4a3a3a]">
+                  Belum menerima email verifikasi untuk <span className="font-semibold">{pendingEmail}</span>?
+                </p>
+                {resendError && (
+                  <p className="mt-2 rounded-lg bg-red-50 px-2.5 py-2 text-xs text-red-700">
+                    {resendError}
+                  </p>
+                )}
+                {resendSuccess && (
+                  <p className="mt-2 rounded-lg bg-emerald-50 px-2.5 py-2 text-xs text-emerald-700">
+                    {resendSuccess}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  disabled={resending || cooldown > 0}
+                  onClick={() => void handleResendVerification()}
+                  className="janvera-btn-secondary mt-3 w-full !py-2 !text-xs disabled:opacity-60"
+                >
+                  {resending
+                    ? "Mengirim ulang..."
+                    : cooldown > 0
+                      ? `Kirim ulang dalam ${cooldown} detik`
+                      : "Kirim Ulang Email Verifikasi"}
+                </button>
+              </div>
+            )}
 
             <div className="my-5 flex items-center gap-3 text-[11px] text-[#9a8a8a]">
               <span className="h-px flex-1 bg-[#eadfdd]" />

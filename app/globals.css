@@ -3,6 +3,14 @@
 :root {
   --background: #fbf7f6;
   --foreground: #2a1f1f;
+  --surface: #ffffff;
+  --surface-subtle: #fcf7f6;
+  --border-soft: #eadfdd;
+  --border-input: #dccfcc;
+  --text-muted: #7a6a6a;
+  --text-secondary: #4a3a3a;
+
+  /* Brand & Accent defaults (Burgundy) */
   --janvera-burgundy: #6f1d2a;
   --janvera-burgundy-dark: #54131e;
   --janvera-crimson: #8f2436;
@@ -11,6 +19,106 @@
   --janvera-gold: #c8a96a;
   --janvera-surface: #ffffff;
   --janvera-muted: #7a6a6a;
+
+  --janvera-primary: #6f1d2a;
+  --janvera-primary-hover: #54131e;
+  --janvera-on-primary: #ffffff;
+  --janvera-accent: #8f2436;
+  --janvera-accent-soft: #f8ecea;
+  --janvera-accent-ring: rgba(143, 36, 54, 0.16);
+  --janvera-accent-text: #6f1d2a;
+  --janvera-sidebar-from: #6f1d2a;
+  --janvera-sidebar-to: #54131e;
+  --janvera-sidebar-border: #7a2231;
+}
+
+/* ---------- 5 Signature JANVÉRA Accent Palettes ---------- */
+:root[data-accent="burgundy"] {
+  --janvera-primary: #6f1d2a;
+  --janvera-primary-hover: #54131e;
+  --janvera-on-primary: #ffffff;
+  --janvera-accent: #8f2436;
+  --janvera-accent-soft: #f8ecea;
+  --janvera-accent-ring: rgba(143, 36, 54, 0.16);
+  --janvera-accent-text: #6f1d2a;
+  --janvera-sidebar-from: #6f1d2a;
+  --janvera-sidebar-to: #54131e;
+  --janvera-sidebar-border: #7a2231;
+}
+
+:root[data-accent="dusty-rose"] {
+  --janvera-primary: #9c5b67;
+  --janvera-primary-hover: #7f4450;
+  --janvera-on-primary: #ffffff;
+  --janvera-accent: #b36f7c;
+  --janvera-accent-soft: #f7ebee;
+  --janvera-accent-ring: rgba(156, 91, 103, 0.18);
+  --janvera-accent-text: #7f4450;
+  --janvera-sidebar-from: #8d4d59;
+  --janvera-sidebar-to: #6a343f;
+  --janvera-sidebar-border: #9a5a66;
+}
+
+:root[data-accent="soft-pink"] {
+  --janvera-primary: #e09aad;
+  --janvera-primary-hover: #cf8298;
+  --janvera-on-primary: #461726;
+  --janvera-accent: #c96f88;
+  --janvera-accent-soft: #fcf0f4;
+  --janvera-accent-ring: rgba(201, 111, 136, 0.2);
+  --janvera-accent-text: #8c3750;
+  --janvera-sidebar-from: #7d364a;
+  --janvera-sidebar-to: #5c2434;
+  --janvera-sidebar-border: #8e4258;
+}
+
+:root[data-accent="soft-peach"] {
+  --janvera-primary: #e6ab90;
+  --janvera-primary-hover: #d89677;
+  --janvera-on-primary: #4a2417;
+  --janvera-accent: #c47656;
+  --janvera-accent-soft: #fdf2ed;
+  --janvera-accent-ring: rgba(196, 118, 86, 0.2);
+  --janvera-accent-text: #8a442a;
+  --janvera-sidebar-from: #7c4030;
+  --janvera-sidebar-to: #592b20;
+  --janvera-sidebar-border: #8d4c3b;
+}
+
+:root[data-accent="cream"] {
+  --janvera-primary: #e2cfa9;
+  --janvera-primary-hover: #d3bc8f;
+  --janvera-on-primary: #423117;
+  --janvera-accent: #b39252;
+  --janvera-accent-soft: #faf5ea;
+  --janvera-accent-ring: rgba(179, 146, 82, 0.22);
+  --janvera-accent-text: #745b2b;
+  --janvera-sidebar-from: #6a4d34;
+  --janvera-sidebar-to: #4d3523;
+  --janvera-sidebar-border: #7a5b3f;
+}
+
+/* ---------- Dark Theme ---------- */
+:root[data-theme="dark"] {
+  --background: #171214;
+  --foreground: #f4ecec;
+  --surface: #221a1d;
+  --surface-subtle: #2b2125;
+  --border-soft: #3a2d32;
+  --border-input: #4c3b42;
+  --text-muted: #b8a3a6;
+  --text-secondary: #decdd0;
+  --janvera-surface: #221a1d;
+  --janvera-muted: #b8a3a6;
+  --janvera-accent-soft: rgba(255, 255, 255, 0.08);
+  --janvera-accent-text: #f3c8d0;
+}
+
+:root[data-theme="dark"][data-accent="soft-peach"] {
+  --janvera-accent-text: #f3c9b4;
+}
+:root[data-theme="dark"][data-accent="cream"] {
+  --janvera-accent-text: #ecdab4;
 }
 
 @theme inline {
@@ -31,26 +139,140 @@
 body {
   background: var(--background);
   color: var(--foreground);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.janvera-app-shell {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.janvera-sidebar-surface {
+  background: linear-gradient(180deg, var(--janvera-sidebar-from) 0%, var(--janvera-sidebar-to) 100%);
+  border-color: var(--janvera-sidebar-border);
 }
 
 .janvera-card {
-  @apply rounded-2xl border border-[#eadfdd] bg-white shadow-[0_8px_30px_rgba(84,19,30,0.06)];
+  border-radius: 1rem;
+  border: 1px solid var(--border-soft);
+  background-color: var(--surface);
+  box-shadow: 0 8px 30px rgba(84, 19, 30, 0.06);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+:root[data-theme="dark"] .janvera-card {
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.28);
 }
 
 .janvera-input {
-  @apply w-full rounded-xl border border-[#dccfcc] bg-white px-3 py-2.5 text-sm text-[#2a1f1f] outline-none transition focus:border-[#8f2436] focus:ring-2 focus:ring-[#8f2436]/10;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-input);
+  background-color: var(--surface);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--foreground);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.janvera-input:focus {
+  border-color: var(--janvera-accent);
+  box-shadow: 0 0 0 3px var(--janvera-accent-ring);
 }
 
 .janvera-btn-primary {
-  @apply rounded-xl bg-[#6f1d2a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#54131e] disabled:opacity-60;
+  border-radius: 0.75rem;
+  background-color: var(--janvera-primary);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--janvera-on-primary);
+  transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+}
+
+.janvera-btn-primary:hover:not(:disabled) {
+  background-color: var(--janvera-primary-hover);
+}
+
+.janvera-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .janvera-btn-secondary {
-  @apply rounded-xl border border-[#dccfcc] bg-white px-4 py-2.5 text-sm font-medium text-[#6f1d2a] transition hover:bg-[#fbf4f3];
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-input);
+  background-color: var(--surface);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--janvera-accent-text);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.janvera-btn-secondary:hover:not(:disabled) {
+  background-color: var(--janvera-accent-soft);
 }
 
 .janvera-label {
-  @apply mb-1 block text-sm font-medium text-[#4a3a3a];
+  margin-bottom: 0.25rem;
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.janvera-accent-badge {
+  background-color: var(--janvera-accent-soft);
+  color: var(--janvera-accent-text);
+}
+
+.janvera-accent-text {
+  color: var(--janvera-accent-text);
+}
+
+.janvera-accent-bg {
+  background-color: var(--janvera-primary);
+  color: var(--janvera-on-primary);
+}
+
+/* Smooth Dark-mode adaptation for existing pages using hardcoded light utilities */
+:root[data-theme="dark"] .bg-white,
+:root[data-theme="dark"] .bg-white\/95 {
+  background-color: var(--surface) !important;
+}
+:root[data-theme="dark"] .bg-\[\#fbf7f6\],
+:root[data-theme="dark"] .bg-\[\#fbf7f6\]\/92,
+:root[data-theme="dark"] .bg-\[\#fcf7f6\],
+:root[data-theme="dark"] .bg-\[\#fdfaf9\],
+:root[data-theme="dark"] .bg-\[\#fbf6f5\] {
+  background-color: var(--surface-subtle) !important;
+}
+:root[data-theme="dark"] .text-\[\#2a1f1f\] {
+  color: var(--foreground) !important;
+}
+:root[data-theme="dark"] .text-\[\#4a3a3a\],
+:root[data-theme="dark"] .text-\[\#6a5a5a\] {
+  color: var(--text-secondary) !important;
+}
+:root[data-theme="dark"] .text-\[\#7a6a6a\],
+:root[data-theme="dark"] .text-\[\#8a7a7a\],
+:root[data-theme="dark"] .text-\[\#9a8a8a\] {
+  color: var(--text-muted) !important;
+}
+:root[data-theme="dark"] .border-\[\#eadfdd\],
+:root[data-theme="dark"] .border-\[\#dccfcc\] {
+  border-color: var(--border-soft) !important;
+}
+:root[data-theme="dark"] .bg-\[\#f8ecea\],
+:root[data-theme="dark"] .bg-\[\#f6ecea\],
+:root[data-theme="dark"] .bg-\[\#f3eaea\] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+:root[data-theme="dark"] .text-\[\#6f1d2a\],
+:root[data-theme="dark"] .text-\[\#8f2436\] {
+  color: var(--janvera-accent-text) !important;
 }
 
 .janvera-sidebar-scroll {
@@ -67,6 +289,15 @@ body {
 @keyframes janvera-load {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(300%); }
+}
+
+@keyframes janvera-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.janvera-fade-in {
+  animation: janvera-fade-in 0.25s ease-out both;
 }
 
 @media print {

@@ -11,21 +11,17 @@ export default async function ProfilPage() {
     getProfile(user.id, user.email),
     isLocalMode(),
   ]);
+
   return (
-    <div className="mx-auto w-full max-w-4xl p-4 md:p-8">
-      <header className="mb-6">
-        <p className="text-xs font-semibold tracking-[0.2em] text-[#8f2436]">JANVÉRA</p>
-        <h1 className="mt-1 text-2xl font-bold text-[#2a1f1f]">Profil & Pengaturan</h1>
-        <p className="mt-1 text-sm text-[#7a6a6a]">
-          Kelola identitas, avatar karakter, dan preferensi akun Anda.
-        </p>
-      </header>
-      <ProfileManager
-        profile={profile}
-        email={user.email ?? ""}
-        userId={user.id}
-        localMode={localMode}
-      />
-    </div>
+    <ProfileManager
+      profile={profile}
+      email={user.email ?? ""}
+      userId={user.id}
+      joinedAt={user.createdAt}
+      isDemo={user.isDemo}
+      accountStatus={user.status}
+      emailVerified={Boolean(user.emailConfirmedAt)}
+      localMode={localMode}
+    />
   );
 }

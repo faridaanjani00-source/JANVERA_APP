@@ -1,6 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { DEMO_COOKIE } from "@/lib/demo-constants";
+import { DEMO_COOKIE, DEMO_EMAIL } from "@/lib/demo-constants";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -21,11 +21,11 @@ export async function updateSession(request: NextRequest) {
         }[]) {
           try {
             cookiesToSet.forEach(({ name, value }) =>
-              request.cookies.set(name, value)
+              request.cookies.set(name, value),
             );
             supabaseResponse = NextResponse.next({ request });
             cookiesToSet.forEach(({ name, value, options }) =>
-              supabaseResponse.cookies.set(name, value, options)
+              supabaseResponse.cookies.set(name, value, options),
             );
           } catch {
             // Called from a Server Component — ignore cookie mutation
@@ -39,17 +39,27 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const publicPaths = ["/login", "/daftar"];
-  const isPublicPath = publicPaths.includes(request.nextUrl.pathname);
+  const pathname = request.nextUrl.pathname;
+  const publicPaths = ["/login", "/daftar", "/reset-password"];
+  const isPublicPath =
+    publicPaths.includes(pathname) || pathname.startsWith("/auth/");
   const isDemo = request.cookies.get(DEMO_COOKIE)?.value === "1";
 
-  if (!user && !isDemo && !isPublicPath) {
+  const isDemoUser =
+    isDemo ||
+    (user?.email ?? "").toLowerCase() === DEMO_EMAIL.toLowerCase();
+  const isVerifiedUser = Boolean(user && (user.email_confirmed_at || isDemoUser));
+
+  if (!isVerifiedUser && !isDemo && !isPublicPath) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    if (user && !user.email_confirmed_at) {
+      url.searchParams.set("unverified", "1");
+    }
     return NextResponse.redirect(url);
   }
 
-  if ((user || isDemo) && isPublicPath) {
+  if ((isVerifiedUser || isDemo) && (pathname === "/login" || pathname === "/daftar")) {
     const url = request.nextUrl.clone();
     url.pathname = "/ringkasan";
     return NextResponse.redirect(url);

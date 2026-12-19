@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AVATAR_MAP, DEFAULT_AVATAR_ID } from "@/components/brand/avatars";
 
 export const AVATAR_STORAGE_PREFIX = "janvera_avatar_";
+export const AVATAR_ID_STORAGE_PREFIX = "janvera_avatar_id_";
 
 export function readLocalAvatar(userId: string): string | null {
   if (typeof window === "undefined") return null;
@@ -15,15 +16,27 @@ export function readLocalAvatar(userId: string): string | null {
   }
 }
 
-export function writeLocalAvatar(userId: string, dataUrl: string | null): void {
+export function readLocalAvatarId(userId: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(`${AVATAR_ID_STORAGE_PREFIX}${userId}`);
+  } catch {
+    return null;
+  }
+}
+
+export function writeLocalAvatar(userId: string, dataUrl: string | null, avatarId?: string): void {
   if (typeof window === "undefined") return;
   try {
     const key = `${AVATAR_STORAGE_PREFIX}${userId}`;
     if (dataUrl) window.localStorage.setItem(key, dataUrl);
     else window.localStorage.removeItem(key);
+    if (avatarId) {
+      window.localStorage.setItem(`${AVATAR_ID_STORAGE_PREFIX}${userId}`, avatarId);
+    }
     window.dispatchEvent(new CustomEvent("janvera:avatar", { detail: { userId } }));
   } catch {
-    // localStorage penuh / diblokir — abaikan, avatar bawaan tetap tampil.
+    // Penyimpanan browser penuh / diblokir — abaikan.
   }
 }
 
@@ -43,10 +56,14 @@ export function AvatarView({
   emojiClassName = "text-xl",
 }: AvatarViewProps) {
   const [localUrl, setLocalUrl] = useState<string | null>(null);
+  const [localId, setLocalId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!userId) return;
-    const sync = () => setLocalUrl(readLocalAvatar(userId));
+    const sync = () => {
+      setLocalUrl(readLocalAvatar(userId));
+      setLocalId(readLocalAvatarId(userId));
+    };
     sync();
     window.addEventListener("janvera:avatar", sync);
     window.addEventListener("storage", sync);
@@ -56,8 +73,9 @@ export function AvatarView({
     };
   }, [userId]);
 
-  const src = localUrl || avatarUrl;
-  const avatar = AVATAR_MAP[avatarId ?? ""] ?? AVATAR_MAP[DEFAULT_AVATAR_ID];
+  const effectiveId = (userId ? localId : null) || avatarId || DEFAULT_AVATAR_ID;
+  const src = (userId ? localUrl : null) || avatarUrl;
+  const avatar = AVATAR_MAP[effectiveId] ?? AVATAR_MAP[DEFAULT_AVATAR_ID];
 
   return (
     <div className={`relative flex items-center justify-center overflow-hidden ${className}`}>

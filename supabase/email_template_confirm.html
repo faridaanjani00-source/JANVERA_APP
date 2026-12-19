@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi Akun JANVÉRA</title>
+</head>
+<body style="margin:0;padding:0;background-color:#fbf7f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#2a1f1f;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#ffffff;border:1px solid #eadfdd;border-radius:20px;overflow:hidden;">
+          <tr>
+            <td style="background:linear-gradient(135deg,#6f1d2a 0%,#54131e 100%);padding:28px 32px;text-align:center;">
+              <p style="margin:0;font-size:24px;font-weight:700;letter-spacing:0.22em;color:#ffffff;">JANVÉRA</p>
+              <p style="margin:6px 0 0;font-size:11px;letter-spacing:0.18em;color:#f0d9d5;">PERSONAL FINANCE MANAGER</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 12px;font-size:20px;color:#2a1f1f;">Verifikasi Alamat Email Anda</h1>
+              <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#5a4a4a;">
+                Terima kasih telah mendaftar di <strong>JANVÉRA</strong>. Tekan tombol di bawah ini untuk mengaktifkan akun dan memverifikasi alamat email Anda.
+              </p>
+              <table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0;">
+                <tr>
+                  <td align="center" style="border-radius:12px;background-color:#6f1d2a;">
+                    <a
+                      href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=signup"
+                      style="display:inline-block;padding:13px 28px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:12px;"
+                    >
+                      Verifikasi Akun JANVÉRA
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#7a6a6a;">
+                Jika tombol di atas tidak berfungsi, salin dan buka tautan berikut di peramban Anda:<br />
+                <a href="{{ .ConfirmationURL }}" style="color:#8f2436;word-break:break-all;">{{ .ConfirmationURL }}</a>
+              </p>
+              <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:#9a8a8a;">
+                Jika Anda tidak merasa mendaftar akun JANVÉRA, Anda dapat mengabaikan email ini dengan aman.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#fbf7f6;padding:16px 32px;text-align:center;border-top:1px solid #f1e7e5;">
+              <p style="margin:0;font-size:11px;color:#9a8a8a;">Keuangan Terarah, Hidup Lebih Bermakna · JANVÉRA</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

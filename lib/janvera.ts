@@ -66,12 +66,28 @@ export type RecurringTransaction = {
   updated_at: string;
 };
 
+export type GenderOption = "female" | "male" | "other";
+export type ThemePreference = "light" | "dark" | "system";
+export type AccentPreference = "burgundy" | "dusty-rose" | "soft-pink" | "soft-peach" | "cream";
+export type LanguagePreference = "id" | "en";
+
 export type Profile = {
   id: string;
   full_name: string;
   avatar_id: string;
   avatar_url: string | null;
   tagline: string | null;
+  phone: string | null;
+  birth_date: string | null;
+  gender: GenderOption | null;
+  theme: ThemePreference;
+  accent: AccentPreference;
+  language: LanguagePreference;
+  notif_app: boolean;
+  notif_bills: boolean;
+  notif_budget: boolean;
+  notif_recurring: boolean;
+  deletion_requested_at: string | null;
 };
 
 export function monthStartIso(offset = 0): string {

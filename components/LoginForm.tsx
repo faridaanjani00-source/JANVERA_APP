@@ -1,41 +1,100 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { friendlyAuthError } from "@/lib/auth-error";
+import { friendlyAuthError, isEmailNotConfirmedError } from "@/lib/auth-error";
 import { demoSignIn } from "@/lib/actions/demo";
 import { JanveraLogoMark } from "@/components/brand/JanveraLogo";
 
-type LoginFormProps = { localMode: boolean };
+const RESEND_COOLDOWN_SEC = 60;
 
-export function LoginForm({ localMode }: LoginFormProps) {
+type LoginFormProps = {
+  localMode?: boolean;
+  verified?: boolean;
+  verifyError?: "expired" | "invalid" | null;
+  unverified?: boolean;
+};
+
+export function LoginForm({
+  verified = false,
+  verifyError = null,
+  unverified = false,
+}: LoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    verifyError === "expired"
+      ? "Tautan verifikasi sudah kedaluwarsa. Masukkan email Anda lalu kirim ulang email verifikasi."
+      : verifyError === "invalid"
+        ? "Tautan verifikasi tidak valid. Silakan kirim ulang email verifikasi."
+        : unverified
+          ? "Akun Anda belum diverifikasi. Silakan cek email Anda terlebih dahulu sebelum masuk."
+          : null,
+  );
+  const [notice, setNotice] = useState<string | null>(
+    verified
+      ? "Email Anda berhasil diverifikasi! Silakan masuk untuk menggunakan akun JANVÉRA."
+      : null,
+  );
   const [loading, setLoading] = useState(false);
   const [sendingReset, setSendingReset] = useState(false);
+
+  // Kirim ulang verifikasi email
+  const [needsResend, setNeedsResend] = useState(
+    Boolean(verifyError || unverified),
+  );
+  const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldown]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setNotice(null);
+    setNeedsResend(false);
+
+    const normalizedEmail = email.trim().toLowerCase();
     setLoading(true);
     const supabase = createClient();
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email: normalizedEmail,
+      password,
+    });
     setLoading(false);
+
     if (signInError) {
+      if (isEmailNotConfirmedError(signInError.message)) {
+        setNeedsResend(true);
+      }
       setError(friendlyAuthError(signInError.message));
       return;
     }
+
+    // Pastikan pengguna belum terverifikasi tidak dapat masuk ke aplikasi
+    if (data.user && !data.user.email_confirmed_at) {
+      await supabase.auth.signOut({ scope: "local" });
+      setNeedsResend(true);
+      setError(
+        "Email Anda belum diverifikasi. Silakan periksa email Anda dan klik tautan verifikasi sebelum masuk.",
+      );
+      return;
+    }
+
     try {
-      if (remember) window.localStorage.setItem("janvera_remember_email", email);
+      if (remember) window.localStorage.setItem("janvera_remember_email", normalizedEmail);
       else window.localStorage.removeItem("janvera_remember_email");
     } catch {
       // Preferensi opsional.
@@ -47,18 +106,51 @@ export function LoginForm({ localMode }: LoginFormProps) {
   async function handleForgotPassword() {
     setError(null);
     setNotice(null);
-    if (!email.trim()) {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
       setError("Masukkan email Anda terlebih dahulu, lalu klik Lupa password.");
       return;
     }
     setSendingReset(true);
     const supabase = createClient();
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/reset-password`,
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo: `${window.location.origin}/auth/callback?type=recovery&next=/reset-password`,
     });
     setSendingReset(false);
     if (resetError) setError(friendlyAuthError(resetError.message));
     else setNotice("Tautan penggantian password telah dikirim ke email Anda.");
+  }
+
+  async function handleResendVerification() {
+    const normalizedEmail = email.trim().toLowerCase();
+    setError(null);
+    setNotice(null);
+    if (!normalizedEmail) {
+      setError("Masukkan alamat email yang Anda daftarkan terlebih dahulu.");
+      return;
+    }
+    if (cooldown > 0) return;
+
+    setResending(true);
+    const supabase = createClient();
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email: normalizedEmail,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?type=signup`,
+      },
+    });
+    setResending(false);
+
+    if (resendError) {
+      setError(friendlyAuthError(resendError.message));
+      return;
+    }
+
+    setCooldown(RESEND_COOLDOWN_SEC);
+    setNotice(
+      `Email verifikasi telah dikirim ulang ke ${normalizedEmail}. Periksa kotak masuk atau folder Spam Anda.`,
+    );
   }
 
   return (
@@ -133,13 +225,6 @@ export function LoginForm({ localMode }: LoginFormProps) {
               Kelola keuanganmu dengan lebih terarah bersama JANVÉRA.
             </p>
 
-            {localMode && (
-              <div className="mt-5 rounded-xl border border-[#ecd9b8] bg-[#fffaf0] p-3 text-xs leading-relaxed text-[#7a5a2a]">
-                Supabase belum siap. Tombol <strong>Coba Akun Demo</strong> akan membuka mode lokal
-                dengan data contoh yang tersimpan di browser ini.
-              </div>
-            )}
-
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
                 <label htmlFor="login-email" className="janvera-label">Email</label>
@@ -191,7 +276,7 @@ export function LoginForm({ localMode }: LoginFormProps) {
                 </label>
                 <button
                   type="button"
-                  onClick={handleForgotPassword}
+                  onClick={() => void handleForgotPassword()}
                   disabled={sendingReset}
                   className="font-semibold text-[#8f2436] underline decoration-[#d8b0aa] disabled:opacity-60"
                 >
@@ -199,13 +284,41 @@ export function LoginForm({ localMode }: LoginFormProps) {
                 </button>
               </div>
 
-              {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-              {notice && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</p>}
+              {error && (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  {error}
+                </p>
+              )}
+              {notice && (
+                <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+                  {notice}
+                </p>
+              )}
 
               <button type="submit" disabled={loading} className="janvera-btn-primary w-full !py-3">
                 {loading ? "Memeriksa akun..." : "Masuk"}
               </button>
             </form>
+
+            {needsResend && (
+              <div className="mt-4 rounded-2xl border border-[#eadfdd] bg-[#fbf7f6] p-3.5 text-center">
+                <p className="text-xs text-[#6a5a5a]">
+                  Belum menerima email verifikasi akun JANVÉRA?
+                </p>
+                <button
+                  type="button"
+                  disabled={resending || cooldown > 0}
+                  onClick={() => void handleResendVerification()}
+                  className="janvera-btn-secondary mt-2.5 w-full !py-2 !text-xs disabled:opacity-60"
+                >
+                  {resending
+                    ? "Mengirim ulang..."
+                    : cooldown > 0
+                      ? `Kirim ulang dalam ${cooldown} detik`
+                      : "Kirim Ulang Email Verifikasi"}
+                </button>
+              </div>
+            )}
 
             <div className="my-5 flex items-center gap-3 text-[11px] text-[#9a8a8a]">
               <span className="h-px flex-1 bg-[#eadfdd]" />
@@ -218,9 +331,6 @@ export function LoginForm({ localMode }: LoginFormProps) {
                 Coba Akun Demo
               </button>
             </form>
-            <p className="mt-2 text-center text-[11px] text-[#9a8a8a]">
-              demo@janvera.test · JanveraDemo2026!
-            </p>
 
             <p className="mt-6 text-center text-sm text-[#7a6a6a]">
               Belum punya akun?{" "}

@@ -1,31 +1,27 @@
 "use client";
 
 export default function AppError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
   return (
-    <div className="mx-auto w-full max-w-2xl p-8">
-      <div className="rounded-xl border border-red-200 bg-white p-6 shadow-sm">
-        <h1 className="text-lg font-semibold text-red-700">
-          Data belum bisa ditampilkan
+    <div className="mx-auto w-full max-w-xl p-6 md:p-8">
+      <div className="janvera-card p-6 text-center sm:p-8">
+        <p className="text-xs font-semibold tracking-[0.2em] text-[#8f2436]">JANVÉRA</p>
+        <h1 className="mt-2 text-lg font-semibold text-[#2a1f1f]">
+          Data belum dapat ditampilkan
         </h1>
-        <p className="mt-2 text-sm text-zinc-600">
-          Periksa koneksi Supabase dan pastikan tabel dari PRD sudah dibuat
-          (jalankan schema.sql lalu seed.sql di SQL Editor).
+        <p className="mt-2 text-sm leading-relaxed text-[#7a6a6a]">
+          Terjadi kendala saat memuat informasi Anda. Silakan muat ulang atau coba kembali.
         </p>
-        <pre className="mt-4 overflow-auto rounded-lg bg-zinc-100 p-3 text-xs text-zinc-700">
-          {error.message}
-        </pre>
         <button
           type="button"
           onClick={reset}
-          className="mt-5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700"
+          className="janvera-btn-primary mt-5"
         >
-          Coba lagi
+          Coba Lagi
         </button>
       </div>
     </div>
