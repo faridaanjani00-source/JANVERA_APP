@@ -88,10 +88,6 @@ export default async function RingkasanPage() {
             {today} • {t.tagline}
           </p>
         </div>
-        <div className="grid w-full grid-cols-2 gap-2 sm:w-auto">
-          <Link href="/transaksi" className="janvera-btn-secondary text-center">{t.addExpense}</Link>
-          <Link href="/pemasukan" className="janvera-btn-primary text-center">{t.addIncome}</Link>
-        </div>
       </header>
 
       <section className="janvera-mobile-stat-grid grid gap-3 lg:grid-cols-4">
