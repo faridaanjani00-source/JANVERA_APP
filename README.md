@@ -50,6 +50,25 @@ Buka `http://localhost:3000` di Chrome.
 - `NEXT_PUBLIC_SUPABASE_URL` — URL project Supabase
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — Publishable key Supabase (prioritas)
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Anon key Supabase (fallback)
+- `NEXT_PUBLIC_SITE_URL` — Origin kanonis aplikasi production, misalnya `https://domain-vercel-anda.vercel.app`.
+  Biarkan tidak diisi saat development lokal; redirect mengikuti origin yang sedang dibuka.
+
+### Redirect OAuth di Vercel dan Supabase
+
+Atur `NEXT_PUBLIC_SITE_URL` pada Vercel untuk **Production** ke domain JANVÉRA yang aktif
+(tanpa garis miring di akhir), lalu redeploy. OAuth memakai origin aktif yang sama untuk
+membuat PKCE verifier dan menerima callback; ini menjaga cookie tetap pada host yang sama.
+Di Supabase → Authentication → URL Configuration:
+
+- set **Site URL** ke domain JANVÉRA production tersebut;
+- tambahkan `https://domain-vercel-anda.vercel.app/auth/callback` ke **Redirect URLs**;
+- tambahkan `http://localhost:3000/auth/callback` untuk development lokal.
+
+Pastikan URL yang benar-benar dibuka pengguna (termasuk alias/custom domain yang dipakai)
+terdaftar sebagai Redirect URL dengan suffix `/auth/callback`. Preview Vercel yang tidak
+memiliki `NEXT_PUBLIC_SITE_URL` memakai origin preview tempat proses login dimulai.
+Jangan gunakan localhost sebagai Site URL production. Gunakan publishable/anon key di `NEXT_PUBLIC_*`;
+jangan pernah memasukkan secret/service-role key ke frontend.
 
 ## Struktur Proyek
 

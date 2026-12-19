@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { friendlyAuthError, isEmailSendFailureError } from "@/lib/auth-error";
 import { demoSignIn } from "@/lib/actions/demo";
 import { JanveraLogoMark } from "@/components/brand/JanveraLogo";
+import { getAuthRedirectUrl } from "@/lib/auth-redirect";
 
 const RESEND_COOLDOWN_SEC = 60;
 
@@ -70,7 +71,7 @@ export function DaftarForm({}: { localMode?: boolean }) {
 
     setLoading(true);
     const supabase = createClient();
-    const emailRedirectTo = `${window.location.origin}/auth/callback?type=signup`;
+    const emailRedirectTo = getAuthRedirectUrl("/auth/callback?type=signup");
 
     const { data, error: signUpError } = await supabase.auth.signUp({
       email: normalizedEmail,
@@ -135,7 +136,7 @@ export function DaftarForm({}: { localMode?: boolean }) {
       type: "signup",
       email: targetEmail,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?type=signup`,
+        emailRedirectTo: getAuthRedirectUrl("/auth/callback?type=signup"),
       },
     });
     setResending(false);
@@ -155,16 +156,20 @@ export function DaftarForm({}: { localMode?: boolean }) {
     setError(null);
     setNotice(null);
     setGoogleLoading(true);
-    const supabase = createClient();
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/ringkasan`,
-      },
-    });
-    if (oauthError) {
+    try {
+      const supabase = createClient();
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: getAuthRedirectUrl("/auth/callback?next=/ringkasan"),
+        },
+      });
+      if (!oauthError) return;
       setGoogleLoading(false);
       setError(friendlyAuthError(oauthError.message));
+    } catch (error) {
+      setGoogleLoading(false);
+      setError(error instanceof Error ? error.message : "URL callback Google tidak dapat dibuat.");
     }
   }
 

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { getAuthRedirectUrl } from "@/lib/auth-redirect";
 import { createClient } from "@/lib/supabase/server";
 import { isLocalMode } from "@/lib/runtime-mode";
 import { getCurrentUser } from "@/lib/auth";
@@ -288,11 +289,11 @@ export async function changeEmail(input: {
   }
 
   const hdrs = await headers();
-  const origin = hdrs.get("origin") ?? "";
+  const origin = hdrs.get("origin") ?? undefined;
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser(
     { email: newEmail },
-    origin ? { emailRedirectTo: `${origin}/auth/callback?type=email_change&next=/pengaturan` } : undefined,
+    { emailRedirectTo: getAuthRedirectUrl("/auth/callback?type=email_change&next=/pengaturan", origin) },
   );
   if (error) {
     return { ok: false, error: friendlyAuthError(error.message) };

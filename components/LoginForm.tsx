@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { friendlyAuthError, isEmailNotConfirmedError } from "@/lib/auth-error";
 import { demoSignIn } from "@/lib/actions/demo";
 import { JanveraLogoMark } from "@/components/brand/JanveraLogo";
+import { getAuthRedirectUrl } from "@/lib/auth-redirect";
 
 const RESEND_COOLDOWN_SEC = 60;
 
@@ -121,7 +122,7 @@ export function LoginForm({
     setSendingReset(true);
     const supabase = createClient();
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-      redirectTo: `${window.location.origin}/auth/callback?type=recovery&next=/reset-password`,
+      redirectTo: getAuthRedirectUrl("/auth/callback?type=recovery&next=/reset-password"),
     });
     setSendingReset(false);
     if (resetError) setError(friendlyAuthError(resetError.message));
@@ -132,16 +133,20 @@ export function LoginForm({
     setError(null);
     setNotice(null);
     setGoogleLoading(true);
-    const supabase = createClient();
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/ringkasan`,
-      },
-    });
-    if (oauthError) {
+    try {
+      const supabase = createClient();
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: getAuthRedirectUrl("/auth/callback?next=/ringkasan"),
+        },
+      });
+      if (!oauthError) return;
       setGoogleLoading(false);
       setError(friendlyAuthError(oauthError.message));
+    } catch (error) {
+      setGoogleLoading(false);
+      setError(error instanceof Error ? error.message : "URL callback Google tidak dapat dibuat.");
     }
   }
 
@@ -161,7 +166,7 @@ export function LoginForm({
       type: "signup",
       email: normalizedEmail,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?type=signup`,
+        emailRedirectTo: getAuthRedirectUrl("/auth/callback?type=signup"),
       },
     });
     setResending(false);
