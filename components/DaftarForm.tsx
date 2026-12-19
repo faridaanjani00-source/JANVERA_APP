@@ -22,6 +22,7 @@ export function DaftarForm({}: { localMode?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   // State verifikasi & kirim ulang email
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
@@ -148,6 +149,23 @@ export function DaftarForm({}: { localMode?: boolean }) {
     setResendSuccess(
       `Email verifikasi berhasil dikirim ulang ke ${targetEmail}. Periksa kotak masuk atau folder Spam Anda.`,
     );
+  }
+
+  async function handleGoogleSignUp() {
+    setError(null);
+    setNotice(null);
+    setGoogleLoading(true);
+    const supabase = createClient();
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=/ringkasan`,
+      },
+    });
+    if (oauthError) {
+      setGoogleLoading(false);
+      setError(friendlyAuthError(oauthError.message));
+    }
   }
 
   return (
@@ -300,8 +318,18 @@ export function DaftarForm({}: { localMode?: boolean }) {
               <span className="h-px flex-1 bg-[#eadfdd]" />
             </div>
 
+            <button
+              type="button"
+              onClick={() => void handleGoogleSignUp()}
+              disabled={googleLoading}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#dccfcc] bg-white px-4 py-3 text-sm font-semibold text-[#4a3a3a] transition hover:bg-[#fbf7f6] disabled:opacity-60"
+            >
+              <span className="text-base font-bold text-[#4285f4]">G</span>
+              {googleLoading ? "Menghubungkan Google..." : "Daftar dengan Google"}
+            </button>
+
             <form action={demoSignIn}>
-              <button type="submit" className="janvera-btn-secondary w-full !py-3">Coba Akun Demo</button>
+              <button type="submit" className="janvera-btn-secondary mt-2 w-full !py-3">Coba Akun Demo</button>
             </form>
 
             <p className="mt-6 text-center text-sm text-[#7a6a6a]">

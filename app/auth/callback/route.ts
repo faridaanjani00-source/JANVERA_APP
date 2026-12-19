@@ -15,6 +15,13 @@ export async function GET(request: NextRequest) {
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
   const nextParam = searchParams.get("next");
+  const oauthError = searchParams.get("error");
+
+  if (oauthError) {
+    return NextResponse.redirect(
+      `${origin}/login?oauth_error=${oauthError === "access_denied" ? "cancelled" : "failed"}`,
+    );
+  }
 
   const supabase = await createClient();
 

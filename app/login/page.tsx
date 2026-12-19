@@ -8,6 +8,7 @@ export default async function LoginPage({
     verified?: string;
     verify_error?: string;
     unverified?: string;
+    oauth_error?: string;
   }>;
 }) {
   const [localMode, params] = await Promise.all([isLocalMode(), searchParams]);
@@ -24,6 +25,7 @@ export default async function LoginPage({
       verified={params.verified === "1"}
       verifyError={verifyError}
       unverified={params.unverified === "1"}
+      oauthError={params.oauth_error === "cancelled" ? "cancelled" : params.oauth_error === "failed" ? "failed" : null}
     />
   );
 }

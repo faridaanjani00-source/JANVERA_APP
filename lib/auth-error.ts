@@ -21,6 +21,12 @@ export function friendlyAuthError(message: string): string {
   if (text.includes("invalid login credentials")) {
     return "Email atau kata sandi yang Anda masukkan tidak sesuai. Silakan periksa kembali.";
   }
+  if (text.includes("provider is not enabled") || (text.includes("google") && text.includes("not enabled"))) {
+    return "Login Google belum diaktifkan di Supabase. Aktifkan Google Provider dan masukkan Client ID/Secret di Authentication > Providers.";
+  }
+  if (text.includes("oauth") && text.includes("redirect")) {
+    return "Alamat redirect Google belum diizinkan. Tambahkan URL aplikasi dan /auth/callback di Supabase Authentication > URL Configuration.";
+  }
   if (
     text.includes("user already registered") ||
     text.includes("already been registered") ||

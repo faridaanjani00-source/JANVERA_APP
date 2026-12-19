@@ -16,12 +16,14 @@ type LoginFormProps = {
   verified?: boolean;
   verifyError?: "expired" | "invalid" | null;
   unverified?: boolean;
+  oauthError?: "cancelled" | "failed" | null;
 };
 
 export function LoginForm({
   verified = false,
   verifyError = null,
   unverified = false,
+  oauthError = null,
 }: LoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -35,7 +37,11 @@ export function LoginForm({
         ? "Tautan verifikasi tidak valid. Silakan kirim ulang email verifikasi."
         : unverified
           ? "Akun Anda belum diverifikasi. Silakan cek email Anda terlebih dahulu sebelum masuk."
-          : null,
+          : oauthError === "failed"
+            ? "Login Google gagal diproses. Pastikan Google Provider dan alamat redirect sudah dikonfigurasi di Supabase."
+            : oauthError === "cancelled"
+              ? "Login Google dibatalkan. Anda dapat mencoba lagi atau masuk dengan email dan password."
+              : null,
   );
   const [notice, setNotice] = useState<string | null>(
     verified
@@ -43,6 +49,7 @@ export function LoginForm({
       : null,
   );
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [sendingReset, setSendingReset] = useState(false);
 
   // Kirim ulang verifikasi email
@@ -119,6 +126,23 @@ export function LoginForm({
     setSendingReset(false);
     if (resetError) setError(friendlyAuthError(resetError.message));
     else setNotice("Tautan penggantian password telah dikirim ke email Anda.");
+  }
+
+  async function handleGoogleSignIn() {
+    setError(null);
+    setNotice(null);
+    setGoogleLoading(true);
+    const supabase = createClient();
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=/ringkasan`,
+      },
+    });
+    if (oauthError) {
+      setGoogleLoading(false);
+      setError(friendlyAuthError(oauthError.message));
+    }
   }
 
   async function handleResendVerification() {
@@ -326,8 +350,18 @@ export function LoginForm({
               <span className="h-px flex-1 bg-[#eadfdd]" />
             </div>
 
+            <button
+              type="button"
+              onClick={() => void handleGoogleSignIn()}
+              disabled={googleLoading}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#dccfcc] bg-white px-4 py-3 text-sm font-semibold text-[#4a3a3a] transition hover:bg-[#fbf7f6] disabled:opacity-60"
+            >
+              <span className="text-base font-bold text-[#4285f4]">G</span>
+              {googleLoading ? "Menghubungkan Google..." : "Masuk dengan Google"}
+            </button>
+
             <form action={demoSignIn}>
-              <button type="submit" className="janvera-btn-secondary w-full !py-3">
+              <button type="submit" className="janvera-btn-secondary mt-2 w-full !py-3">
                 Coba Akun Demo
               </button>
             </form>
