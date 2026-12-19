@@ -114,7 +114,15 @@ export async function getAccountsWithBalance(
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
 
-  if (error) throw error;
+  // Tetap tampilkan halaman kosong ketika schema Supabase belum dipasang.
+  // Setelah schema tersedia, error lain tetap dilaporkan agar tidak disamarkan.
+  if (error) {
+    const message = error.message.toLowerCase();
+    if (message.includes("does not exist") || message.includes("schema cache") || message.includes("relation")) {
+      return [];
+    }
+    throw error;
+  }
   return (data ?? []) as AccountBalance[];
 }
 
@@ -136,7 +144,13 @@ export async function getCategories(
       .select("id, user_id, name, type, sort_order")
       .or(`user_id.eq.${userId},user_id.is.null`)
       .order("sort_order", { ascending: true });
-    if (base.error) throw base.error;
+    if (base.error) {
+      const message = base.error.message.toLowerCase();
+      if (message.includes("does not exist") || message.includes("schema cache") || message.includes("relation")) {
+        return [];
+      }
+      throw base.error;
+    }
     return (base.data ?? []) as Category[];
   }
   return (data ?? []) as Category[];
@@ -155,7 +169,19 @@ export async function getFinancialSettings(
     .eq("user_id", userId)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    const message = error.message.toLowerCase();
+    if (message.includes("does not exist") || message.includes("schema cache") || message.includes("relation")) {
+      return {
+        user_id: userId,
+        emergency_min_months: 3,
+        emergency_max_months: 6,
+        savings_multiplier: 24,
+        income_basis_months: 3,
+      };
+    }
+    throw error;
+  }
   return (
     (data ?? {
       user_id: userId,
@@ -237,7 +263,13 @@ export async function getTransactions(
     const fallback = await legacyQuery
       .order("transaction_at", { ascending: false })
       .limit(filters.limit ?? 50);
-    if (fallback.error) throw fallback.error;
+     if (fallback.error) {
+       const message = fallback.error.message.toLowerCase();
+       if (message.includes("does not exist") || message.includes("schema cache") || message.includes("relation")) {
+         return [];
+       }
+       throw fallback.error;
+     }
     return (fallback.data ?? []) as unknown as TransactionWithRelations[];
   }
   return (data ?? []) as unknown as TransactionWithRelations[];
@@ -260,7 +292,13 @@ export async function getMonthlyCashFlow(
     p_year: year,
   });
 
-  if (error) throw error;
+  if (error) {
+    const message = error.message.toLowerCase();
+    if (message.includes("does not exist") || message.includes("schema cache") || message.includes("function")) {
+      return [];
+    }
+    throw error;
+  }
   return (data ?? []) as CashFlowRow[];
 }
 
@@ -276,7 +314,13 @@ export async function getExpenseDistribution(
     p_end: end,
   });
 
-  if (error) throw error;
+  if (error) {
+    const message = error.message.toLowerCase();
+    if (message.includes("does not exist") || message.includes("schema cache") || message.includes("function")) {
+      return [];
+    }
+    throw error;
+  }
   return (data ?? []) as ExpenseDistributionRow[];
 }
 
@@ -296,7 +340,13 @@ export async function getReferenceIncome(
     .gte("transaction_at", start.toISOString())
     .lt("transaction_at", end.toISOString());
 
-  if (error) throw error;
+  if (error) {
+    const message = error.message.toLowerCase();
+    if (message.includes("does not exist") || message.includes("schema cache") || message.includes("relation")) {
+      return 0;
+    }
+    throw error;
+  }
 
   const income = ((data ?? []) as { type: string; amount: number }[])
     .filter((t) => t.type === "income")
