@@ -1,0 +1,75 @@
+﻿@import "tailwindcss";
+
+:root {
+  --background: #fbf7f6;
+  --foreground: #2a1f1f;
+  --janvera-burgundy: #6f1d2a;
+  --janvera-burgundy-dark: #54131e;
+  --janvera-crimson: #8f2436;
+  --janvera-coral: #d9887a;
+  --janvera-rose: #ead7d4;
+  --janvera-gold: #c8a96a;
+  --janvera-surface: #ffffff;
+  --janvera-muted: #7a6a6a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-janvera-burgundy: var(--janvera-burgundy);
+  --color-janvera-burgundy-dark: var(--janvera-burgundy-dark);
+  --color-janvera-crimson: var(--janvera-crimson);
+  --color-janvera-coral: var(--janvera-coral);
+  --color-janvera-rose: var(--janvera-rose);
+  --color-janvera-gold: var(--janvera-gold);
+  --color-janvera-surface: var(--janvera-surface);
+  --color-janvera-muted: var(--janvera-muted);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.janvera-card {
+  @apply rounded-2xl border border-[#eadfdd] bg-white shadow-[0_8px_30px_rgba(84,19,30,0.06)];
+}
+
+.janvera-input {
+  @apply w-full rounded-xl border border-[#dccfcc] bg-white px-3 py-2.5 text-sm text-[#2a1f1f] outline-none transition focus:border-[#8f2436] focus:ring-2 focus:ring-[#8f2436]/10;
+}
+
+.janvera-btn-primary {
+  @apply rounded-xl bg-[#6f1d2a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#54131e] disabled:opacity-60;
+}
+
+.janvera-btn-secondary {
+  @apply rounded-xl border border-[#dccfcc] bg-white px-4 py-2.5 text-sm font-medium text-[#6f1d2a] transition hover:bg-[#fbf4f3];
+}
+
+.janvera-label {
+  @apply mb-1 block text-sm font-medium text-[#4a3a3a];
+}
+
+.janvera-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+.janvera-sidebar-scroll::-webkit-scrollbar { width: 6px; }
+.janvera-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+}
+.janvera-sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+
+@keyframes janvera-load {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+@media print {
+  .janvera-no-print { display: none !important; }
+  body { background: #ffffff !important; }
+}
