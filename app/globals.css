@@ -232,6 +232,18 @@ body {
   }
 }
 
+/* Two columns are useful from 400px upward. At 360–390px, one full-width
+   statistic card keeps Rupiah values readable instead of truncating them. */
+.janvera-mobile-stat-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 399px) {
+  .janvera-mobile-stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .janvera-input:focus {
   border-color: var(--janvera-accent);
   box-shadow: 0 0 0 3px var(--janvera-accent-ring);

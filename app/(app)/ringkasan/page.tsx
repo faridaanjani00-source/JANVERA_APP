@@ -94,22 +94,22 @@ export default async function RingkasanPage() {
         </div>
       </header>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section className="janvera-mobile-stat-grid grid gap-3 lg:grid-cols-4">
         <div className="janvera-card p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#7a6a6a]">{t.totalBalance}</p>
-          <p className="mt-2 truncate text-base font-bold text-[#2a1f1f] sm:text-xl" title={formatRupiah(totalBalance)}>{formatRupiah(totalBalance) || "Rp 0,-"}</p>
+          <p className="mt-2 break-words text-base font-bold text-[#2a1f1f] sm:text-xl" title={formatRupiah(totalBalance)}>{formatRupiah(totalBalance) || "Rp 0,-"}</p>
         </div>
         <div className="janvera-card p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#7a6a6a]">{t.incomeMonth}</p>
-          <p className="mt-2 truncate text-base font-bold text-emerald-700 sm:text-xl" title={formatRupiah(incomeThisMonth)}>{formatRupiah(incomeThisMonth) || "Rp 0,-"}</p>
+          <p className="mt-2 break-words text-base font-bold text-emerald-700 sm:text-xl" title={formatRupiah(incomeThisMonth)}>{formatRupiah(incomeThisMonth) || "Rp 0,-"}</p>
         </div>
         <div className="janvera-card p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#7a6a6a]">{t.expenseMonth}</p>
-          <p className="mt-2 truncate text-base font-bold text-[#8f2436] sm:text-xl" title={formatRupiah(expenseThisMonth)}>{formatRupiah(expenseThisMonth) || "Rp 0,-"}</p>
+          <p className="mt-2 break-words text-base font-bold text-[#8f2436] sm:text-xl" title={formatRupiah(expenseThisMonth)}>{formatRupiah(expenseThisMonth) || "Rp 0,-"}</p>
         </div>
         <div className="janvera-card p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#7a6a6a]">{t.remainingMonth}</p>
-          <p className={`mt-2 truncate text-base font-bold sm:text-xl ${netThisMonth >= 0 ? "text-[#2a1f1f]" : "text-red-600"}`} title={formatRupiah(netThisMonth)}>
+          <p className={`mt-2 break-words text-base font-bold sm:text-xl ${netThisMonth >= 0 ? "text-[#2a1f1f]" : "text-red-600"}`} title={formatRupiah(netThisMonth)}>
             {formatRupiah(netThisMonth) || "Rp 0,-"}
           </p>
         </div>

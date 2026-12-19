@@ -89,11 +89,11 @@ export function ExpenseInsights({ transactions, categories, budgets }: ExpenseIn
 
   return (
     <div className="space-y-5">
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section className="janvera-mobile-stat-grid grid gap-3 lg:grid-cols-4">
         {cards.map((card) => (
           <div key={card.label} className="janvera-card p-4">
             <p className="text-xs text-[#8a7a7a]">{card.label}</p>
-            <p className={`mt-1 truncate text-lg font-semibold ${card.tone}`} title={formatRupiah(card.value)}>
+            <p className={`mt-1 break-words text-lg font-semibold ${card.tone}`} title={formatRupiah(card.value)}>
               {formatRupiah(card.value) || "Rp 0,-"}
             </p>
           </div>
