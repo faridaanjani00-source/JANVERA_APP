@@ -1,13 +1,14 @@
 ﻿import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
-import { getAccountsWithBalance, getMonthlyCashFlow, getRecentTransactions, getTransactions } from "@/lib/queries";
+import { getAccountsWithBalance, getCategories, getExpenseDistribution, getMonthlyCashFlow, getRecentTransactions, getTransactions } from "@/lib/queries";
 import { getProfile, getBudgets, getSavingsGoals, getGoalEntries, getBills, billStatus } from "@/lib/queries-janvera";
-import { formatRupiah, getCurrentYearMonth, getJakartaMonthRange } from "@/lib/format";
+import { formatRupiah, getCurrentYearMonth, getJakartaMonthRange, toJakartaDateTimeLocal } from "@/lib/format";
 import { monthStartIso } from "@/lib/janvera";
 import { getDictionary } from "@/lib/i18n";
 import { TransactionList } from "@/components/TransactionList";
 import { CashFlowChart } from "@/components/CashFlowChart";
+import { ExpensePie } from "@/components/ExpensePie";
 import { processDueRecurring } from "@/lib/actions/recurring";
 
 export default async function RingkasanPage() {
@@ -18,8 +19,9 @@ export default async function RingkasanPage() {
   const { year, month } = getCurrentYearMonth();
   const monthIso = monthStartIso();
   const range = getJakartaMonthRange(0, 1);
+  const previousRange = getJakartaMonthRange(1, 1);
 
-  const [accounts, cashFlow, recentTransactions, profile, budgets, goals, goalEntries, bills, monthExpenses] = await Promise.all([
+  const [accounts, cashFlow, recentTransactions, profile, budgets, goals, goalEntries, bills, monthTransactions, categories, expenseDistribution] = await Promise.all([
     getAccountsWithBalance(user.id),
     getMonthlyCashFlow(user.id, year),
     getRecentTransactions(user.id, 8),
@@ -28,8 +30,15 @@ export default async function RingkasanPage() {
     getSavingsGoals(user.id),
     getGoalEntries(user.id),
     getBills(user.id),
-    getTransactions(user.id, { type: "expense", start: range.start.toISOString(), end: range.end.toISOString(), limit: 1000 }),
+    getTransactions(user.id, { start: range.start.toISOString(), end: range.end.toISOString(), limit: 2000 }),
+    getCategories(user.id),
+    getExpenseDistribution(user.id, range.start.toISOString(), range.end.toISOString()),
   ]);
+  const previousTransactions = await getTransactions(user.id, {
+    start: previousRange.start.toISOString(),
+    end: previousRange.end.toISOString(),
+    limit: 2000,
+  });
 
   const dict = getDictionary(profile.language);
   const t = dict.dashboard;
@@ -43,12 +52,37 @@ export default async function RingkasanPage() {
   const incomeThisMonth = Number(currentMonth.income) || 0;
   const expenseThisMonth = Number(currentMonth.expense) || 0;
   const netThisMonth = incomeThisMonth - expenseThisMonth;
+  const monthExpenses = monthTransactions.filter((transaction) => transaction.type === "expense");
+  const previousExpense = previousTransactions
+    .filter((transaction) => transaction.type === "expense")
+    .reduce((sum, transaction) => sum + (Number(transaction.amount) || 0), 0);
+  const previousIncome = previousTransactions
+    .filter((transaction) => transaction.type === "income")
+    .reduce((sum, transaction) => sum + (Number(transaction.amount) || 0), 0);
 
   const spentByCategory: Record<string, number> = {};
   for (const tx of monthExpenses) spentByCategory[tx.category_id] = (spentByCategory[tx.category_id] ?? 0) + (Number(tx.amount) || 0);
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
   const totalBudget = budgets.reduce((s, b) => s + Number(b.amount), 0);
   const totalBudgetSpent = budgets.reduce((s, b) => s + (spentByCategory[b.category_id] ?? 0), 0);
   const budgetPct = totalBudget > 0 ? (totalBudgetSpent / totalBudget) * 100 : 0;
+  const nearBudget = budgets
+    .map((budget) => {
+      const spent = spentByCategory[budget.category_id] ?? 0;
+      return {
+        name: categoryById.get(budget.category_id)?.name ?? "Kategori",
+        limit: Number(budget.amount) || 0,
+        spent,
+        pct: Number(budget.amount) > 0 ? (spent / Number(budget.amount)) * 100 : 0,
+      };
+    })
+    .filter((budget) => budget.pct >= 75)
+    .sort((a, b) => b.pct - a.pct)[0];
+
+  const jakartaToday = toJakartaDateTimeLocal(new Date().toISOString()).slice(0, 10);
+  const expensesToday = monthExpenses
+    .filter((transaction) => toJakartaDateTimeLocal(transaction.transaction_at).slice(0, 10) === jakartaToday)
+    .reduce((sum, transaction) => sum + (Number(transaction.amount) || 0), 0);
 
   const goalProgress = goals.slice(0, 2).map((g) => {
     const bal = goalEntries.filter((e) => e.goal_id === g.id).reduce((s, e) => s + (e.entry_type === "deposit" ? e.amount : -e.amount), 0);
@@ -57,6 +91,38 @@ export default async function RingkasanPage() {
 
   const showBillAlerts = profile.notif_app && profile.notif_bills;
   const showBudgetAlert = profile.notif_app && profile.notif_budget && totalBudget > 0 && budgetPct >= 85;
+
+  const insights: string[] = [];
+  if (expensesToday > 0) {
+    insights.push(`Hari ini Anda mencatat pengeluaran ${formatRupiah(expensesToday)}.`);
+  } else {
+    insights.push("Belum ada pengeluaran yang tercatat hari ini.");
+  }
+  if (expenseDistribution[0]) {
+    insights.push(
+      `${expenseDistribution[0].category} menjadi kategori pengeluaran terbesar bulan ini (${formatRupiah(expenseDistribution[0].total)}).`,
+    );
+  }
+  if (previousExpense > 0) {
+    const change = ((expenseThisMonth - previousExpense) / previousExpense) * 100;
+    if (change > 0) {
+      insights.push(`Pengeluaran bulan ini naik ${Math.round(change)}% dibanding bulan sebelumnya. Tinjau kembali pos pengeluaran terbesar.`);
+    } else if (change < 0) {
+      insights.push(`Pengeluaran bulan ini turun ${Math.round(Math.abs(change))}% dibanding bulan sebelumnya.`);
+    } else {
+      insights.push("Pengeluaran bulan ini sama dengan bulan sebelumnya.");
+    }
+  } else if (expenseThisMonth > 0) {
+    insights.push("Belum ada data pengeluaran bulan sebelumnya untuk dibandingkan.");
+  }
+  if (nearBudget) {
+    insights.push(
+      `Anggaran ${nearBudget.name} sudah terpakai ${Math.round(nearBudget.pct)}% (${formatRupiah(Math.max(0, nearBudget.limit - nearBudget.spent))} tersisa).`,
+    );
+  }
+  if (goalProgress[0]) {
+    insights.push(`Target “${goalProgress[0].name}” sudah tercapai ${Math.round(goalProgress[0].pct)}%.`);
+  }
 
   const dueBills = showBillAlerts
     ? bills
@@ -90,7 +156,7 @@ export default async function RingkasanPage() {
         </div>
       </header>
 
-      <section className="janvera-mobile-stat-grid grid gap-3 lg:grid-cols-4">
+      <section className="janvera-mobile-stat-grid grid gap-3 lg:grid-cols-5">
         <div className="janvera-card p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#7a6a6a]">{t.totalBalance}</p>
           <p className="mt-2 break-words text-base font-bold text-[#2a1f1f] sm:text-xl" title={formatRupiah(totalBalance)}>{formatRupiah(totalBalance) || "Rp 0,-"}</p>
@@ -109,6 +175,28 @@ export default async function RingkasanPage() {
             {formatRupiah(netThisMonth) || "Rp 0,-"}
           </p>
         </div>
+        <div className="janvera-card p-4">
+          <p className="text-xs font-medium uppercase tracking-wide text-[#7a6a6a]">Total Tabungan</p>
+          <p className="mt-2 break-words text-base font-bold text-[#6f1d2a] sm:text-xl" title={formatRupiah(savingsBalance)}>
+            {formatRupiah(savingsBalance) || "Rp 0,-"}
+          </p>
+        </div>
+      </section>
+
+      <section className="janvera-card mt-4 p-5">
+        <h2 className="text-base font-semibold text-[#2a1f1f]">Insight Keuangan Hari Ini</h2>
+        <ul className="mt-3 grid gap-2 text-sm text-[#5a4a4a] sm:grid-cols-2">
+          {insights.map((insight) => (
+            <li key={insight} className="rounded-xl bg-[#fbf7f6] px-3 py-2.5">
+              {insight}
+            </li>
+          ))}
+          {incomeThisMonth > 0 && previousIncome > 0 && (
+            <li className="rounded-xl bg-emerald-50 px-3 py-2.5 text-emerald-800">
+              Pemasukan bulan ini {incomeThisMonth >= previousIncome ? "lebih tinggi" : "lebih rendah"} dibanding bulan sebelumnya.
+            </li>
+          )}
+        </ul>
       </section>
 
       <section className="mt-6 grid gap-4 lg:grid-cols-3">
@@ -166,6 +254,19 @@ export default async function RingkasanPage() {
             )}
           </div>
         </div>
+      </section>
+
+      <section className="janvera-card mt-6 p-5">
+        <h2 className="text-base font-semibold text-[#2a1f1f]">Pengeluaran Berdasarkan Kategori</h2>
+        {expenseDistribution.length > 0 ? (
+          <div className="mt-3 max-w-2xl">
+            <ExpensePie data={expenseDistribution} />
+          </div>
+        ) : (
+          <p className="mt-3 text-sm text-[#7a6a6a]">
+            Belum ada pengeluaran bulan ini. Grafik akan muncul setelah transaksi dicatat.
+          </p>
+        )}
       </section>
 
       <section className="mt-6 grid gap-4 lg:grid-cols-2">
